@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react'
 import { CldImage } from 'next-cloudinary'
+import { Download, ImageIcon, Loader2, Sparkles, UploadCloud } from 'lucide-react'
 
 
 const socialFormats = {
@@ -76,59 +77,116 @@ export default function SocialPage() {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl">
-      <h1 className="text-3xl font-bold mb-6 text-center">
-        Social Media Image Creator
-      </h1>
+    <div className="space-y-8">
+      <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-black/20 lg:p-8">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-200">
+              <Sparkles size={14} />
+              Social image studio
+            </div>
+            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Resize images for every channel
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-slate-400 sm:text-base">
+              Upload once, preview a selected social format, and download the transformed image.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm text-slate-300">
+            {selectedFormat}
+          </div>
+        </div>
+      </section>
 
-      <div className="card">
-        <div className="card-body">
-          <h2 className="card-title mb-4">Upload an Image</h2>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Choose an image file</span>
-            </label>
-            <input
-              type="file"
-              onChange={handleFileUpload}
-              className="file-input file-input-bordered file-input-primary w-full"
-            />
+      <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-black/20">
+          <div className="mb-6 flex items-start gap-4">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">
+              <UploadCloud size={24} />
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-white">Upload image</h2>
+              <p className="mt-1 text-sm text-slate-500">Choose an image to send to Cloudinary.</p>
+            </div>
           </div>
 
+          <label className="block rounded-3xl border border-dashed border-white/15 bg-slate-950/50 p-5 transition hover:border-sky-300/50 hover:bg-sky-400/5">
+            <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+              <ImageIcon size={34} className="text-sky-200" />
+              <div>
+                <p className="font-medium text-white">Select an image file</p>
+                <p className="mt-1 text-xs text-slate-500">JPG, PNG, or WebP works best.</p>
+              </div>
+              <input
+                type="file"
+                onChange={handleFileUpload}
+                className="file-input file-input-bordered w-full max-w-sm rounded-2xl border-white/10 bg-white/10 text-sm text-slate-200 file:text-white"
+              />
+            </div>
+          </label>
+
           {isUploading && (
-            <div className="mt-4">
-              <progress className="progress progress-primary w-full"></progress>
+            <div className="mt-5 rounded-2xl border border-sky-400/20 bg-sky-400/10 p-4">
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-sky-100">
+                <Loader2 className="animate-spin" size={16} />
+                Uploading image...
+              </div>
+              <progress className="progress progress-info w-full"></progress>
             </div>
           )}
 
-          {uploadedImage && (
-            <div className="mt-6">
-              <h2 className="card-title mb-4">Select Social Media Format</h2>
-              <div className="form-control">
-                <select
-                  className="select select-bordered w-full"
-                  value={selectedFormat}
-                  onChange={(e) => {
-                    setSelectedFormat(e.target.value as SocialFormat);
+          <div className="mt-6">
+            <h3 className="mb-3 text-sm font-medium text-slate-200">Formats</h3>
+            <div className="grid gap-2">
+              {Object.keys(socialFormats).map((format) => (
+                <button
+                  key={format}
+                  type="button"
+                  className={`rounded-2xl border px-4 py-3 text-left text-sm transition ${
+                    selectedFormat === format
+                      ? "border-sky-300/40 bg-sky-400/15 text-white"
+                      : "border-white/10 bg-slate-950/40 text-slate-400 hover:border-white/20 hover:bg-white/10 hover:text-slate-200"
+                  }`}
+                  onClick={() => {
+                    setSelectedFormat(format as SocialFormat);
                     setIsTransforming(true);
                   }}
                 >
-                  {Object.keys(socialFormats).map((format) => (
-                    <option key={format} value={format}>
-                      {format}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <span className="font-medium">{format}</span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {socialFormats[format as SocialFormat].width} x {socialFormats[format as SocialFormat].height}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
-              <div className="mt-6 relative">
-                <h3 className="text-lg font-semibold mb-2">Preview:</h3>
-                <div className="flex justify-center">
-                  {isTransforming && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-base-100 bg-opacity-50 z-10">
-                      <span className="loading loading-spinner loading-lg"></span>
-                    </div>
-                  )}
+        <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-2xl shadow-black/20 sm:p-6">
+          <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Preview</h2>
+              <p className="mt-1 text-sm text-slate-500">Framed output for the selected format.</p>
+            </div>
+            <button
+              className="btn rounded-2xl border-0 bg-sky-400 text-slate-950 hover:bg-sky-300 disabled:bg-slate-700 disabled:text-slate-400"
+              onClick={handleDownload}
+              disabled={!uploadedImage}
+            >
+              <Download size={17} />
+              Download
+            </button>
+          </div>
+
+          <div className="relative grid min-h-[420px] place-items-center overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(45deg,rgba(255,255,255,0.04)_25%,transparent_25%,transparent_75%,rgba(255,255,255,0.04)_75%),linear-gradient(45deg,rgba(255,255,255,0.04)_25%,transparent_25%,transparent_75%,rgba(255,255,255,0.04)_75%)] bg-[length:24px_24px] bg-[position:0_0,12px_12px] p-4">
+            {uploadedImage ? (
+              <>
+                {isTransforming && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
+                    <span className="loading loading-spinner loading-lg text-sky-300"></span>
+                  </div>
+                )}
+                <div className="max-h-[640px] w-full overflow-hidden rounded-2xl border border-white/10 bg-slate-950/70 shadow-2xl shadow-black/30">
                   <CldImage
                     width={socialFormats[selectedFormat].width}
                     height={socialFormats[selectedFormat].height}
@@ -139,18 +197,23 @@ export default function SocialPage() {
                     gravity='auto'
                     ref={imageRef}
                     onLoad={() => setIsTransforming(false)}
+                    className="h-auto w-full object-contain"
                   />
                 </div>
+              </>
+            ) : (
+              <div className="max-w-sm text-center">
+                <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-slate-500">
+                  <ImageIcon size={30} />
+                </div>
+                <h3 className="text-lg font-semibold text-white">No image uploaded</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Your transformed preview will appear here after upload.
+                </p>
               </div>
-
-              <div className="card-actions justify-end mt-6">
-                <button className="btn btn-primary" onClick={handleDownload}>
-                  Download for {selectedFormat}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

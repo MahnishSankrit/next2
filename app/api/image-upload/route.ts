@@ -1,13 +1,14 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { NextResponse, NextRequest } from 'next/server';
+import { PrismaClient } from '@prisma/client';
 
 import { auth } from '@clerk/nextjs/server';
  
 
 cloudinary.config({
-    cloud_name: 'dlywipzyo',
-    api_key: '133293354358317',
-    api_secret: '<your_api_secret>' // Click 'View API Keys' above to copy your API secret
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 
