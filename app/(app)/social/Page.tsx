@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import { CldImage } from 'next-cloudinary'
 
 
@@ -18,7 +18,7 @@ type SocialFormat = keyof typeof socialFormats;
 
 
 
-export default function Page() {
+export default function SocialPage() {
 
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<SocialFormat>("Instagram Square (1:1)");
@@ -26,12 +26,6 @@ export default function Page() {
   const [isTransforming, setIsTransforming] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
 
-
-  useEffect(() => {
-    if (uploadedImage) {
-      setIsTransforming(false);
-    }
-  }, [selectedFormat, setIsTransforming])
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -64,8 +58,8 @@ export default function Page() {
 
 
   const handleDownload = () => {
-    if (!imagRef.current) return;
-    fetch(imagRef.current.src) // thid is trying to fetch the transformed image from the cloudinary URL and then converting it to a blob so that it can be downloaded. The code uses the Fetch API to make a GET request to the image URL, and then it converts the response to a blob using the `response.blob()` method. Once the blob is created, it generates a temporary URL for the blob using `window.URL.createObjectURL(blob)`, which allows the browser to treat the blob as a downloadable file. The code then creates a temporary anchor element, sets its href to the blob URL, and triggers a click event to start the download. After the download is initiated, it removes the anchor element from the DOM and revokes the blob URL to clean up resources.
+    if (!imageRef.current) return;
+    fetch(imageRef.current.src) // thid is trying to fetch the transformed image from the cloudinary URL and then converting it to a blob so that it can be downloaded. The code uses the Fetch API to make a GET request to the image URL, and then it converts the response to a blob using the `response.blob()` method. Once the blob is created, it generates a temporary URL for the blob using `window.URL.createObjectURL(blob)`, which allows the browser to treat the blob as a downloadable file. The code then creates a temporary anchor element, sets its href to the blob URL, and triggers a click event to start the download. After the download is initiated, it removes the anchor element from the DOM and revokes the blob URL to clean up resources.
       .then(response => response.blob()) // querying the image URL and converting the response to a blob, which is a binary representation of the image data. This allows the code to handle the image as a file that can be downloaded, rather than just a URL.
       .then(blob => {
 
@@ -75,7 +69,6 @@ export default function Page() {
         a.download = "transformed-image.jpg"; // this is setting the download attribute of the anchor element to specify the filename for the downloaded file.
         document.body.appendChild(a); // this is adding the anchor element to the DOM so that it can be clicked programmatically to start the download. The anchor element is not visible to the user, and it is removed immediately after the click event is triggered.
         a.click(); // this is programmatically triggering a click event on the anchor element, which initiates the download of the image. The browser will handle the download process based on the href and download attributes that were set on the anchor element.
-        a.remove(); // this is removing the anchor element from the DOM after the click event has been triggered to clean up resources. Since the anchor element was only needed to start the download, it can be safely removed from the DOM once it has served its purpose.
         window.URL.revokeObjectURL(url); // this is revoking the blob URL that was created for the image after the download has been initiated. Revoking the blob URL is important to free up memory resources, as blob URLs can consume memory if they are not properly cleaned up. By calling `window.URL.revokeObjectURL(url)`, you ensure that the blob URL is released and does not continue to consume memory after it is no longer needed.
         document.body.removeChild(a); // this is removing the anchor element from the DOM after the click event has been triggered to clean up resources. Since the anchor element was only needed to start the download, it can be safely removed from the DOM once it has served its purpose.
       })
@@ -115,9 +108,10 @@ export default function Page() {
                 <select
                   className="select select-bordered w-full"
                   value={selectedFormat}
-                  onChange={(e) =>
-                    setSelectedFormat(e.target.value as SocialFormat)
-                  }
+                  onChange={(e) => {
+                    setSelectedFormat(e.target.value as SocialFormat);
+                    setIsTransforming(true);
+                  }}
                 >
                   {Object.keys(socialFormats).map((format) => (
                     <option key={format} value={format}>

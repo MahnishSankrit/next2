@@ -1,21 +1,28 @@
 import { v2 as cloudinary } from 'cloudinary';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { NextResponse, NextRequest } from 'next/server';
-import {PrismaClient} from '@prisma/client';
+import { PrismaClient } from '../../generated/prisma/client';
 import { auth } from '@clerk/nextjs/server';
  
+const connectionString = process.env.DATABASE_URL;
 
-const prisma = new PrismaClient();
+if (!connectionString) {
+    throw new Error("DATABASE_URL is not set");
+}
+
+const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+});
 
 cloudinary.config({
-    cloud_name: 'dlywipzyo',
-    api_key: '133293354358317',
-    api_secret: '<your_api_secret>' // Click 'View API Keys' above to copy your API secret
+    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 
 interface CloudinaryUploadResult {
     public_id: string;
-    [key: string]: any;
     bytes: number;
     duration? : number;
 }
@@ -79,7 +86,7 @@ export async function POST(req: NextRequest) {
                 publicId : result.public_id,
                 originalSize,
                 compressedSize : String(result.bytes),
-                duration : String(result.duration),
+                duration : String(result.duration ?? 0),
             }
         })
 
@@ -88,11 +95,7 @@ export async function POST(req: NextRequest) {
     } catch (error) {
         console.log('Error uploading file:', error);
         return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
-    }finally{
-        await prisma.$disconnect();
     }
-
-
 }
 
 

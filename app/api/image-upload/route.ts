@@ -2,7 +2,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { NextResponse, NextRequest } from 'next/server';
 
 import { auth } from '@clerk/nextjs/server';
-
+ 
 
 cloudinary.config({
     cloud_name: 'dlywipzyo',
